@@ -1,37 +1,51 @@
 # PNG CONNECT
 
-Starter specification and implementation for an authorised, long-term PNG business-number rental platform.
+PNG CONNECT is a long-term leasing portal for Papua New Guinea (+675) business numbers. It supports only numbers owned by the operator or expressly allocated under a documented wholesale/numbering agreement. A customer lease is not a transfer of legal ownership.
 
-## Scope and safety boundaries
-- Supports only numbers owned by the operator or explicitly allocated under a written wholesale/numbering agreement.
-- Customer leases are long-term subscriptions, not transfers of legal ownership.
-- Number search checks your own provisioned inventory; it does not probe arbitrary numbers or carrier subscriber records.
-- Voice/SMS capabilities are placeholders until an authorised carrier/SIP/SMS provider contract and API credentials are configured.
-- Inbound SMS is intended for ordinary business communications. Do not offer OTP harvesting, banking authentication, account recovery, or access to another person's messages.
-- Do not activate a number until identity/KYB checks, eligibility, consent, and any local regulatory requirements are satisfied.
+## Current implementation stage
+
+This repository now contains the initial web foundation, a public landing page, an inventory-only exact-number search endpoint, and the first PostgreSQL schema migration. Authentication, admin workflows, payment processing, identity verification and live telecom provisioning are not yet production-ready.
 
 ## Stack
-- Next.js App Router + TypeScript
-- SQLite via Prisma for local development (swap for managed PostgreSQL/D1 adapter before production)
-- Server-side API routes; provider adapter interface
-- Demo mode uses seeded inventory and simulated provisioning only.
 
-## Quick start
-1. Install Node.js 20.9+.
-2. `npm install`
-3. Copy `.env.example` to `.env`
-4. `npx prisma generate && npx prisma db push && npm run seed`
-5. `npm run dev`
-6. Open http://localhost:3000
+- Next.js 15 App Router + TypeScript
+- PostgreSQL
+- `pg` driver
+- Cloudflare Workers with the OpenNext adapter
+- Cloudflare Hyperdrive for production PostgreSQL connectivity
 
-Demo admin credentials are intentionally not provided. Create an admin using the seed script's `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables. Change them before use.
+> Hosting note: Cloudflare's current recommendation for new full-stack Next.js deployments is Workers. This project uses Cloudflare Workers rather than the legacy Pages deployment path because it needs server-rendered routes and server-side database access.
 
-## Production checklist
-- Obtain legal advice and confirm NICTA authorisations/numbering rights and any operator/wholesale agreements.
-- Integrate only the provider's documented APIs. Keep API secrets server-side.
-- Implement verified identity/KYB, sanctions/fraud screening as legally required, MFA, audit logs, rate limits, payment webhooks, data retention and incident response.
-- Add a real voice/SMS provider adapter and signed webhook verification.
-- Complete security review, privacy notice, terms, customer support and disaster recovery before accepting customers.
+## Local setup
 
-## Provider adapter
-`src/lib/provider.ts` defines the integration boundary. `DemoProvider` is deliberately non-production and never sends or receives real telecom traffic. Implement a provider only after you have a signed agreement and API documentation.
+Requirements: Node.js 22+, npm, and a PostgreSQL database.
+
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env` and set `DATABASE_URL`.
+3. Create a PostgreSQL database named `png_connect` (or update the URL).
+4. Apply the initial schema: `psql "$DATABASE_URL" -f prisma/migrations/0001_initial/migration.sql`
+5. Start the app: `npm run dev`
+6. Open `http://localhost:3000`.
+
+The number search returns results only from `phone_numbers` rows explicitly marked public. No sample real numbers are inserted.
+
+## Cloudflare setup
+
+1. Create or select a Cloudflare Workers project.
+2. Create a PostgreSQL database with a provider supported by Hyperdrive.
+3. Create a Hyperdrive configuration using that database's connection string: `npx wrangler hyperdrive create png-connect-db --connection-string='postgres://USER:PASSWORD@HOST:5432/DATABASE'`.
+4. Put the returned Hyperdrive ID into `wrangler.jsonc` in place of `REPLACE_WITH_CLOUDFLARE_HYPERDRIVE_ID`.
+5. Configure the production database schema using a secure migration runner from a trusted network; do not run schema migrations automatically on web requests.
+6. Build and preview: `npm run preview`.
+7. Deploy: `npm run deploy`.
+
+Never commit `.env`, database credentials, payment secrets or provider API keys. Use Cloudflare secrets for production credentials.
+
+## Safety and compliance boundaries
+
+- Inventory import requires evidence of ownership or written allocation rights.
+- Do not query arbitrary carrier numbers or subscriber records.
+- Do not activate numbers until identity/KYB, eligibility, consent and local regulatory checks are complete.
+- Voice/SMS remain disabled until an authorised provider contract and API documentation are available.
+- Do not provide OTP harvesting, banking authentication, account recovery or access to another person's messages.
+- Before launch, complete security review, MFA, rate limiting, signed/replay-protected webhooks, privacy notice, lease terms, complaints handling, retention policy, backups and incident response.
