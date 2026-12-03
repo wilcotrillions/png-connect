@@ -1,51 +1,57 @@
 # PNG CONNECT
 
-PNG CONNECT is a long-term leasing portal for Papua New Guinea (+675) business numbers. It supports only numbers owned by the operator or expressly allocated under a documented wholesale/numbering agreement. A customer lease is not a transfer of legal ownership.
+PNG CONNECT is a long-term leasing portal for Papua New Guinea (+675) business numbers. It supports only numbers owned by the operator or expressly allocated under a documented wholesale/numbering agreement. A lease is not a transfer of legal ownership.
 
-## Current implementation stage
+## Current implementation
 
-This repository now contains the initial web foundation, a public landing page, an inventory-only exact-number search endpoint, and the first PostgreSQL schema migration. Authentication, admin workflows, payment processing, identity verification and live telecom provisioning are not yet production-ready.
+- Public landing page and exact-number search against explicitly public authorised inventory.
+- Supabase Auth registration, email verification, login, logout, password reset and cookie-based server sessions.
+- Customer dashboard showing profile and verification status.
+- Protected staff roles in `user_roles`, not user-editable metadata.
+- Administrator routes require an active staff role and verified MFA assurance level `aal2`.
+- PostgreSQL schema for profiles, roles, authorised inventory, leases, payments and audit records.
+
+Payments, KYB verification, live carrier provisioning, lease mutation workflows, support tooling and production rate limiting are not yet implemented.
 
 ## Stack
 
 - Next.js 15 App Router + TypeScript
-- PostgreSQL
-- `pg` driver
-- Cloudflare Workers with the OpenNext adapter
-- Cloudflare Hyperdrive for production PostgreSQL connectivity
+- Supabase Auth + Supabase PostgreSQL
+- `@supabase/ssr` cookie-based server sessions
+- Cloudflare Workers with OpenNext
+- Cloudflare Hyperdrive for direct PostgreSQL connectivity
 
-> Hosting note: Cloudflare's current recommendation for new full-stack Next.js deployments is Workers. This project uses Cloudflare Workers rather than the legacy Pages deployment path because it needs server-rendered routes and server-side database access.
+For this full-stack Next.js application, use Cloudflare Workers rather than legacy Pages deployment. Hyperdrive can connect Workers to the Supabase PostgreSQL database.
 
 ## Local setup
 
-Requirements: Node.js 22+, npm, and a PostgreSQL database.
+1. Install Node.js 22+ and npm.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local`.
+4. Create a Supabase project and set its Project URL and publishable/anon key.
+5. Set `NEXT_PUBLIC_APP_URL=http://localhost:3000`.
+6. Run `supabase/migrations/202612030001_auth_profiles_roles_and_inventory.sql` in Supabase SQL Editor on a fresh project.
+7. In Supabase Authentication > URL Configuration, set Site URL to `http://localhost:3000` and allow `http://localhost:3000/auth/callback`.
+8. Start with `npm run dev`; open `http://localhost:3000`.
 
-1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env` and set `DATABASE_URL`.
-3. Create a PostgreSQL database named `png_connect` (or update the URL).
-4. Apply the initial schema: `psql "$DATABASE_URL" -f prisma/migrations/0001_initial/migration.sql`
-5. Start the app: `npm run dev`
-6. Open `http://localhost:3000`.
+See `docs/SUPABASE-SETUP.md` for the full dashboard setup and `docs/ADMIN-BOOTSTRAP.md` for first administrator setup.
 
-The number search returns results only from `phone_numbers` rows explicitly marked public. No sample real numbers are inserted.
+## Cloudflare Workers deployment
 
-## Cloudflare setup
+1. Create a Hyperdrive configuration using your Supabase PostgreSQL connection string. Use the connection details and SSL settings shown by Supabase.
+2. Replace the placeholder Hyperdrive ID in `wrangler.jsonc`.
+3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_APP_URL` in the Worker environment.
+4. Set the production Site URL and exact `/auth/callback` redirect in Supabase.
+5. Configure production SMTP and test confirmation and reset emails.
+6. Run `npm run typecheck`, `npm run cf:build`, `npm run preview`, then `npm run deploy`.
 
-1. Create or select a Cloudflare Workers project.
-2. Create a PostgreSQL database with a provider supported by Hyperdrive.
-3. Create a Hyperdrive configuration using that database's connection string: `npx wrangler hyperdrive create png-connect-db --connection-string='postgres://USER:PASSWORD@HOST:5432/DATABASE'`.
-4. Put the returned Hyperdrive ID into `wrangler.jsonc` in place of `REPLACE_WITH_CLOUDFLARE_HYPERDRIVE_ID`.
-5. Configure the production database schema using a secure migration runner from a trusted network; do not run schema migrations automatically on web requests.
-6. Build and preview: `npm run preview`.
-7. Deploy: `npm run deploy`.
+Never commit `.env`, database credentials or service-role keys. Do not expose a service-role key in browser code. Apply reviewed SQL migrations from a trusted environment, not from web requests.
 
-Never commit `.env`, database credentials, payment secrets or provider API keys. Use Cloudflare secrets for production credentials.
+## Safety boundaries
 
-## Safety and compliance boundaries
-
-- Inventory import requires evidence of ownership or written allocation rights.
+- Import only numbers with evidence of ownership or written allocation rights.
 - Do not query arbitrary carrier numbers or subscriber records.
 - Do not activate numbers until identity/KYB, eligibility, consent and local regulatory checks are complete.
 - Voice/SMS remain disabled until an authorised provider contract and API documentation are available.
-- Do not provide OTP harvesting, banking authentication, account recovery or access to another person's messages.
-- Before launch, complete security review, MFA, rate limiting, signed/replay-protected webhooks, privacy notice, lease terms, complaints handling, retention policy, backups and incident response.
+- OTP interception, banking authentication, account recovery and access to another person's messages are prohibited.
+- Complete security review, rate limiting, signed/replay-protected webhooks, privacy notice, lease terms, complaints handling, retention policy, backups and incident response before launch.

@@ -1,20 +1,24 @@
 # PNG CONNECT deployment checklist
 
-## Required before deployment
-- [ ] Confirm Cloudflare account and Workers access.
-- [ ] Provision a managed PostgreSQL database.
-- [ ] Create Hyperdrive and set its ID in `wrangler.jsonc`.
-- [ ] Apply SQL migration from a secure administrative environment.
-- [ ] Configure domain and TLS.
-- [ ] Add production secrets; never commit credentials.
-- [ ] Run `npm run typecheck` and `npm run preview`.
+## Supabase
+- [ ] Create Supabase project and apply the reviewed SQL migration.
+- [ ] Configure exact local and production Auth callback URLs.
+- [ ] Enable email confirmation and configure production SMTP.
+- [ ] Test registration, confirmation, login, logout and password reset.
+- [ ] Bootstrap first verified admin and verify MFA `aal2`.
 
-## Required before accepting customers
+## Cloudflare Workers
+- [ ] Configure Hyperdrive for Supabase PostgreSQL and update its ID in `wrangler.jsonc`.
+- [ ] Configure Supabase public URL/key and app URL as Worker environment variables.
+- [ ] Configure domain and TLS.
+- [ ] Run `npm run typecheck`, `npm run cf:build`, `npm run preview`, then `npm run deploy`.
+
+## Before accepting customers
 - [ ] Confirm NICTA authorisations and documented numbering rights.
-- [ ] Implement production authentication, email verification, MFA and RBAC.
-- [ ] Implement verified identity/KYB and eligibility workflows.
+- [ ] Implement rate limiting, abuse protection and security headers.
+- [ ] Implement KYB/eligibility workflows.
 - [ ] Implement signed payment webhooks and idempotent payment processing.
-- [ ] Implement provider provisioning with signed webhook verification.
-- [ ] Add immutable audit logging, rate limits and abuse reporting.
-- [ ] Publish privacy notice, terms, lease cancellation and complaints process.
+- [ ] Implement provider provisioning and signed webhook verification.
+- [ ] Add immutable audit logging for privileged operations.
+- [ ] Publish privacy notice, terms, cancellation and complaints process.
 - [ ] Complete penetration/security review and backup/restore test.

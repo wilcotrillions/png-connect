@@ -30,7 +30,7 @@ export default function HomePage() {
       <header className="nav">
         <a className="brand" href="#top"><span className="brand-mark">P</span><span>PNG CONNECT</span></a>
         <nav className="nav-links"><a href="#how-it-works">How it works</a><a href="#benefits">Benefits</a><a href="#compliance">Compliance</a></nav>
-        <div className="nav-actions"><a className="btn btn-light" href="mailto:support@pngconnect.example">Contact</a><a className="btn btn-primary" href="mailto:support@pngconnect.example?subject=PNG%20CONNECT%20account%20enquiry">Get started ↗</a></div>
+        <div className="nav-actions"><a className="btn btn-light" href="/login">Sign in</a><a className="btn btn-primary" href="/register">Get started ↗</a></div>
       </header>
       <section className="hero" id="top">
         <div>
