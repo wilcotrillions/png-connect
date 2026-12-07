@@ -9,12 +9,9 @@
     "binding": "ASSETS"
   },
   "services": [
-    { "binding": "WORKER_SELF_REFERENCE", "service": "png-connect" }
-  ],
-  "hyperdrive": [
     {
-      "binding": "HYPERDRIVE",
-      "id": "REPLACE_WITH_CLOUDFLARE_HYPERDRIVE_ID"
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "png-connect"
     }
   ]
 }
