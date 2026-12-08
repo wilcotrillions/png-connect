@@ -1,11 +1,12 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "png-connect",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-03",
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "workers_dev": false,
   "routes": [
     {
       "pattern": "pngconnect.date",
