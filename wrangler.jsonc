@@ -8,11 +8,11 @@
   ],
   "routes": [
     {
-      "pattern": "www.pngconnect.date",
+      "pattern": "pngconnect.date",
       "custom_domain": true
     },
     {
-      "pattern": "pngconnect.date",
+      "pattern": "www.pngconnect.date",
       "custom_domain": true
     }
   ],
