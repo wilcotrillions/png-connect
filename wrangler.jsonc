@@ -1,6 +1,42 @@
-"hyperdrive": [
-  {
-    "binding": "HYPERDRIVE",
-    "id": "ef5c633d-4ae9-42b9-8fd5-f4036cc91a08"
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "png-connect",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "YOUR_R2_BUCKET_NAME"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "png-connect"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "pngconnect.date",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.pngconnect.date",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
   }
-]
+}
