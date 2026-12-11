@@ -8,7 +8,7 @@ PNG CONNECT is a long-term leasing portal for Papua New Guinea (+675) business n
 - Supabase Auth registration, email verification, login, logout, password reset and cookie-based server sessions.
 - Customer dashboard showing profile and verification status.
 - Protected staff roles in `user_roles`, not user-editable metadata.
-- Administrator routes require an active staff role and verified MFA assurance level `aal2`.
+- Staff-role records and an administrator MFA enrollment component are included; a complete administrator route and control panel are not included yet.
 - PostgreSQL schema for profiles, roles, authorised inventory, leases, payments and audit records.
 
 Payments, KYB verification, live carrier provisioning, lease mutation workflows, support tooling and production rate limiting are not yet implemented.
@@ -27,10 +27,10 @@ For this full-stack Next.js application, use Cloudflare Workers rather than lega
 
 1. Install Node.js 22+ and npm.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env.local`.
+3. Copy `.env.example` to `.env.local` and fill in the Supabase values.
 4. Create a Supabase project and set its Project URL and publishable/anon key.
 5. Set `NEXT_PUBLIC_APP_URL=http://localhost:3000`.
-6. Run `supabase/migrations/202612030001_auth_profiles_roles_and_inventory.sql` in Supabase SQL Editor on a fresh project.
+6. Run `migration.sql` in the Supabase SQL Editor on a fresh project.
 7. In Supabase Authentication > URL Configuration, set Site URL to `http://localhost:3000` and allow `http://localhost:3000/auth/callback`.
 8. Start with `npm run dev`; open `http://localhost:3000`.
 
@@ -39,11 +39,11 @@ See `docs/SUPABASE-SETUP.md` for the full dashboard setup and `docs/ADMIN-BOOTST
 ## Cloudflare Workers deployment
 
 1. Create a Hyperdrive configuration using your Supabase PostgreSQL connection string. Use the connection details and SSL settings shown by Supabase.
-2. Replace the placeholder Hyperdrive ID in `wrangler.jsonc`.
+2. Replace `YOUR_HYPERDRIVE_ID` and `YOUR_R2_BUCKET_NAME` in `wrangler.jsonc` with resources created in your Cloudflare account.
 3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_APP_URL` in the Worker environment.
 4. Set the production Site URL and exact `/auth/callback` redirect in Supabase.
 5. Configure production SMTP and test confirmation and reset emails.
-6. Run `npm run typecheck`, `npm run cf:build`, `npm run preview`, then `npm run deploy`.
+6. Run `npm run typecheck`, `npm run build`, `npm run cf:build`, then test with `npm run preview` before `npm run deploy`.
 
 Never commit `.env`, database credentials or service-role keys. Do not expose a service-role key in browser code. Apply reviewed SQL migrations from a trusted environment, not from web requests.
 
