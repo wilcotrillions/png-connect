@@ -1,8 +1,9 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "png-connect",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-03",
+  "upload_source_maps": true,
+  "compatibility_date": "2026-12-11",
   "compatibility_flags": [
     "nodejs_compat"
   ],
@@ -17,17 +18,13 @@
       "service": "png-connect"
     }
   ],
-  "observability": {
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "invocation_logs": true,
-      "persist": true
-    },
-    "traces": {
-      "enabled": false,
-      "head_sampling_rate": 1,
-      "persist": true
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "7c298f8566ed4f5c922c6dd8f21cd07b"
     }
+  ],
+  "observability": {
+    "enabled": true
   }
 }
