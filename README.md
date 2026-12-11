@@ -27,7 +27,7 @@ For this full-stack Next.js application, use Cloudflare Workers rather than lega
 
 1. Install Node.js 22+ and npm.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env.local`.
+3. Copy `.env.example` to `.env.local` and fill in the public Supabase project URL and publishable/anon key.
 4. Create a Supabase project and set its Project URL and publishable/anon key.
 5. Set `NEXT_PUBLIC_APP_URL=http://localhost:3000`.
 6. Run `supabase/migrations/202612030001_auth_profiles_roles_and_inventory.sql` in Supabase SQL Editor on a fresh project.
@@ -39,7 +39,7 @@ See `docs/SUPABASE-SETUP.md` for the full dashboard setup and `docs/ADMIN-BOOTST
 ## Cloudflare Workers deployment
 
 1. Create a Hyperdrive configuration using your Supabase PostgreSQL connection string. Use the connection details and SSL settings shown by Supabase.
-2. Replace the placeholder Hyperdrive ID in `wrangler.jsonc`.
+2. Configure a Cloudflare Hyperdrive binding named `HYPERDRIVE` using the real Hyperdrive ID from your Cloudflare account. This archive intentionally does not invent or reuse an unverified ID.
 3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_APP_URL` in the Worker environment.
 4. Set the production Site URL and exact `/auth/callback` redirect in Supabase.
 5. Configure production SMTP and test confirmation and reset emails.
@@ -55,3 +55,15 @@ Never commit `.env`, database credentials or service-role keys. Do not expose a 
 - Voice/SMS remain disabled until an authorised provider contract and API documentation are available.
 - OTP interception, banking authentication, account recovery and access to another person's messages are prohibited.
 - Complete security review, rate limiting, signed/replay-protected webhooks, privacy notice, lease terms, complaints handling, retention policy, backups and incident response before launch.
+
+
+## Implemented routes in this archive
+
+- `/` — public landing page and authorised-inventory exact-number search.
+- `/login`, `/register`, `/forgot-password`, `/reset-password` — Supabase Auth screens.
+- `/auth/callback` — Supabase email confirmation and password-reset callback.
+- `/dashboard` — authenticated customer profile and read-only lease list.
+- `/admin` — staff role gate and administrator MFA enrollment.
+- `/api/numbers/search` — exact search against public, available authorised inventory.
+
+The specification's customer application, lease creation, payments, provider provisioning, webhook, and admin mutation APIs remain intentionally unimplemented. They require provider contracts, payment integrations, verification processes and security review; this archive does not simulate them.

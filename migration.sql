@@ -78,6 +78,10 @@ DROP POLICY IF EXISTS "Users can read own role" ON public.user_roles;
 CREATE POLICY "Users can read own role" ON public.user_roles FOR SELECT TO authenticated USING((SELECT auth.uid())=user_id);
 DROP POLICY IF EXISTS "Public can search listed available inventory" ON public.phone_numbers;
 CREATE POLICY "Public can search listed available inventory" ON public.phone_numbers FOR SELECT TO anon,authenticated USING(is_public=TRUE AND status='AVAILABLE');
+DROP POLICY IF EXISTS "Customers can read their leased number" ON public.phone_numbers;
+CREATE POLICY "Customers can read their leased number" ON public.phone_numbers FOR SELECT TO authenticated USING(
+  EXISTS (SELECT 1 FROM public.leases l WHERE l.phone_number_id=phone_numbers.id AND l.customer_id=(SELECT auth.uid()))
+);
 DROP POLICY IF EXISTS "Customers can read own leases" ON public.leases;
 CREATE POLICY "Customers can read own leases" ON public.leases FOR SELECT TO authenticated USING((SELECT auth.uid())=customer_id);
 DROP POLICY IF EXISTS "Customers can read payments for own leases" ON public.payments;
