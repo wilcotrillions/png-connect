@@ -32,6 +32,7 @@ export default async function RegisterPage({ searchParams }: Props) {
             id="fullName"
             name="fullName"
             type="text"
+            placeholder="Enter your full name"
             autoComplete="name"
             minLength={2}
             maxLength={100}
@@ -45,7 +46,9 @@ export default async function RegisterPage({ searchParams }: Props) {
             id="email"
             name="email"
             type="email"
+            placeholder="you@example.com"
             autoComplete="email"
+            maxLength={254}
             required
           />
         </label>
@@ -56,6 +59,7 @@ export default async function RegisterPage({ searchParams }: Props) {
             id="password"
             name="password"
             type="password"
+            placeholder="Create a secure password"
             autoComplete="new-password"
             minLength={12}
             maxLength={128}
