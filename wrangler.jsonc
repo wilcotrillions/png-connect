@@ -1,28 +1,25 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "png-connect",
-  "main": ".open-next/worker.js",
-  "upload_source_maps": true,
-  "compatibility_date": "2026-12-12",
-  "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "WORKER-NAME",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-02-04",
+  "observability": {
+    "enabled": true
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "png-connect"
-    }
+
+  // Add nodejs_compat compatibility flag to support common database drivers
+  "compatibility_flags": [
+    "nodejs_compat"
   ],
+
+  // Add this to your wrangler.jsonc
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "7c298f8566ed4f5c922c6dd8f21cd07b"
+      "id": "7c298f8566ed4f5c922c6dd8f21cd07b",
+      
+      // Optional. Can be used to connect to a local database for local development with `wrangler dev`
+      "localConnectionString": "<LOCAL_CONNECTION_STRING_FOR_LOCAL_DEVELOPMENT_HERE>"
     }
-  ],
-  "observability": {
-    "enabled": true
-  }
+  ]
 }
