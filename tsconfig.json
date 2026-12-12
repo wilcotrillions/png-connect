@@ -1,33 +1,32 @@
 {
-  "compilerOptions": {
-    "target": "ES2020",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": false,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "preserve",
-    "incremental": true,
-    "forceConsistentCasingInFileNames": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "png-connect",
+  "main": ".open-next/worker.js",
+  "upload_source_maps": true,
+  "compatibility_date": "2026-12-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
   },
-  "include": [
-    "next-env.d.ts",
-    ".next/types/**/*.ts",
-    "**/*.ts",
-    "**/*.tsx"
+
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "png-connect"
+    }
   ],
-  "exclude": ["node_modules"]
+
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "7c298f8566ed4f5c922c6dd8f21cd07b"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
 }
