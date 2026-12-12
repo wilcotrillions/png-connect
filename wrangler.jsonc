@@ -3,10 +3,8 @@
   "name": "png-connect",
   "main": ".open-next/worker.js",
   "upload_source_maps": true,
-  "compatibility_date": "2026-12-11",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "compatibility_date": "2026-12-12",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "assets": {
     "directory": ".open-next/assets",
